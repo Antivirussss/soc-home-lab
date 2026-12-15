@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Logs réels : ne jamais versionner de journaux non simulés
+*.log
+!examples/*.simule
+
+# Système / éditeurs
+.DS_Store
+.vscode/
+.idea/
