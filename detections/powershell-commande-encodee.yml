@@ -1,0 +1,44 @@
+title: Exécution PowerShell avec commande encodée en Base64
+id: 8f2c1a40-5d3b-4e21-9a77-1c0d5b6e8f03
+status: test
+description: |
+  Détecte le lancement de PowerShell avec l'option -EncodedCommand
+  (ou ses abréviations -enc, -e), qui transmet le script encodé en
+  Base64. Les attaquants l'utilisent pour masquer le contenu réel de
+  la commande aux yeux d'un analyste et contourner les filtres simples
+  sur les mots-clés. Le décodage du Base64 est la première étape du
+  triage : c'est là qu'on voit ce que la commande fait vraiment.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1027/
+author: Mehdi Hichri
+date: 2026/12/15
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+    CommandLine|contains:
+      - ' -EncodedCommand '
+      - ' -enc '
+      - ' -e '
+  # Réduction du bruit : exclure les chemins d'outils d'administration
+  # connus de l'environnement, à adapter à chaque parc.
+  filter_admin_tools:
+    ParentImage|contains:
+      - '\sccm\'
+      - '\intune\'
+  condition: selection and not filter_admin_tools
+falsepositives:
+  - Outils de déploiement et de gestion de parc (SCCM, Intune, GPO)
+  - Scripts d'administration légitimes packagés par l'équipe IT
+  - Installateurs logiciels qui embarquent du PowerShell encodé
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027

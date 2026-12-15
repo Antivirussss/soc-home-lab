@@ -1,0 +1,39 @@
+title: Création d'un compte privilégié ou ajout au groupe sudo
+id: 8f2c1a40-5d3b-4e21-9a77-1c0d5b6e8f02
+status: test
+description: |
+  Détecte la création d'un nouveau compte utilisateur et, surtout, son
+  ajout à un groupe privilégié (sudo, wheel, admin). C'est une technique
+  classique de persistance : après une compromission, l'attaquant crée
+  son propre compte administrateur pour revenir plus tard, même si le
+  mot de passe initial est changé.
+references:
+  - https://attack.mitre.org/techniques/T1136/
+  - https://attack.mitre.org/techniques/T1098/
+author: Mehdi Hichri
+date: 2026/12/15
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection_creation:
+    # useradd / adduser écrivent dans auth.log via PAM et shadow-utils
+    Message|contains:
+      - 'new user: name='
+      - 'useradd'
+  selection_privilege:
+    # Ajout à un groupe d'administration : le signal le plus critique
+    Message|contains:
+      - 'add.*to group.*sudo'
+      - 'add.*to group.*wheel'
+      - 'usermod -aG sudo'
+  condition: selection_creation or selection_privilege
+falsepositives:
+  - Arrivée d'un nouvel administrateur, création légitime par l'équipe IT
+  - Provisionnement automatisé (Ansible, cloud-init) lors d'un déploiement
+  - Maintenance planifiée documentée dans un ticket de changement
+level: high
+tags:
+  - attack.persistence
+  - attack.t1136
+  - attack.t1098

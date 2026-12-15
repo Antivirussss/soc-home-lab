@@ -1,0 +1,34 @@
+title: Échecs d'authentification SSH répétés depuis une même IP
+id: 8f2c1a40-5d3b-4e21-9a77-1c0d5b6e8f01
+status: test
+description: |
+  Détecte une rafale d'échecs d'authentification SSH provenant de la même
+  adresse IP source sur une courte fenêtre de temps. Signature typique
+  d'une attaque par force brute ou par pulvérisation de mots de passe
+  (password spraying) contre un serveur SSH exposé.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+author: Mehdi Hichri
+date: 2026/12/15
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    # Message émis par sshd dans auth.log à chaque échec de mot de passe
+    Message|contains: 'Failed password'
+  # Agrégation : au moins 10 échecs depuis la même IP en 5 minutes.
+  # Le seuil se règle selon le bruit habituel du parc : trop bas, on
+  # alerte sur un utilisateur qui se trompe ; trop haut, on rate les
+  # attaques lentes et distribuées.
+  condition: selection | count() by SourceIp > 10
+  timeframe: 5m
+falsepositives:
+  - Utilisateur légitime qui a oublié son mot de passe ou dont la clé a changé
+  - Script d'administration mal configuré qui réessaie en boucle
+  - Scanner de vulnérabilités interne autorisé
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1110.001
