@@ -1,0 +1,33 @@
+# Règle Sigma — détection d'un scan de ports TCP (destinée à soc-home-lab)
+# Champs de log supposés : logs de pare-feu / NetFlow / Zeek conn.log convertis
+# avec les champs src_ip, dst_ip, dst_port, action. À adapter au format réel
+# du SIEM. Non testée sur un vrai SIEM : seuil à calibrer sur le trafic du labo.
+title: Scan de ports TCP depuis une même source
+id: 8f2c1a40-5b6d-4e21-9a77-000000000101
+status: experimental
+description: >
+  Une même adresse source contacte de nombreux ports distincts d'une même
+  destination en peu de temps : signature typique d'une reconnaissance active
+  (ex. Etape-2-reconnaissance-active, nmap -sT). Angle SOC : distinguer le
+  scan de labo autorisé (source connue, fenêtre de test) du scan inconnu.
+references:
+  - https://attack.mitre.org/techniques/T1595/001/
+author: Mehdi Hichri (soc-home-lab)
+date: 2026/12/28
+tags:
+  - attack.reconnaissance
+  - attack.t1595.001
+logsource:
+  category: firewall
+detection:
+  selection:
+    action:
+      - allowed
+      - denied
+  timeframe: 5m
+  condition: selection | count(dst_port) by src_ip, dst_ip > 15
+falsepositives:
+  - Scan de vulnérabilités autorisé et planifié
+  - Supervision réseau qui sonde de nombreux services
+  - Reconnaissance active de labo (source et fenêtre connues)
+level: medium

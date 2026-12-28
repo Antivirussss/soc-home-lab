@@ -1,0 +1,37 @@
+# Règle Sigma — sondage de chemins web sensibles (destinée à soc-home-lab)
+# Champs de log supposés : logs d'accès HTTP (Apache/Nginx) convertis avec
+# les champs src_ip, cs-method, cs-uri-stem, sc-status. À adapter au format
+# réel du SIEM. Non testée sur un vrai SIEM.
+title: Sondage de fichiers et chemins web sensibles
+id: 8f2c1a40-5b6d-4e21-9a77-000000000102
+status: experimental
+description: >
+  Requêtes HTTP vers des chemins qui ne devraient jamais être demandés par un
+  visiteur légitime (.env, .git, wp-config, swagger...) : signature d'une
+  reconnaissance active ou d'un scan automatisé. Un 200 sur .env/.git est
+  critique ; une série de 404 depuis la même source est déjà un signal.
+references:
+  - https://attack.mitre.org/techniques/T1595/003/
+author: Mehdi Hichri (soc-home-lab)
+date: 2026/12/28
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: GET
+    cs-uri-stem|contains:
+      - '/.env'
+      - '/.git/'
+      - 'wp-config.php'
+      - '/swagger.json'
+      - '/openapi.json'
+      - '/backup.sql'
+      - '/db.sql'
+  condition: selection
+falsepositives:
+  - Scan de vulnérabilités autorisé
+  - Reconnaissance active de labo sur sa propre machine
+level: high
