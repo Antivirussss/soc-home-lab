@@ -56,12 +56,14 @@ uniquement sur mes propres machines.
 
 | Dossier | Contenu |
 |---|---|
-| [`detections/`](detections/) | 3 règles Sigma commentées en français : échecs d'authentification SSH répétés, création de compte privilégié, exécution PowerShell encodée |
+| [`detections/`](detections/) | 6 règles Sigma commentées en français : échecs d'authentification SSH répétés, création de compte privilégié, exécution PowerShell encodée, scan de ports TCP, sondage de chemins sensibles, énumération HTTP OPTIONS (les 3 dernières, détection de reconnaissance active, ne sont pas encore testées sur SIEM réel) |
 | [`writeups/`](writeups/) | Analyses de triage pas à pas, du premier signal au verdict |
 | [`scripts/`](scripts/) | Script Python de triage d'`auth.log` : extraction des IP suspectes |
 | [`examples/`](examples/) | Fichier de logs **simulés** utilisé pour tester le script |
 
 Premier write-up : [Brute force SSH : de l'alerte au triage](writeups/01-brute-force-ssh.md)
+
+Deuxième write-up : [Détecter un scan de reconnaissance : scanner son labo, vérifier que la détection le voit](writeups/02-detecter-un-scan-de-reconnaissance.md)
 
 ## Compétences démontrées
 
