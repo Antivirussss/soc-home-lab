@@ -1,0 +1,30 @@
+# Règle Sigma — énumération HTTP via OPTIONS (destinée à soc-home-lab)
+# Champs de log supposés : logs d'accès HTTP convertis avec src_ip,
+# cs-method, cs-uri-stem, sc-status. Non testée sur un vrai SIEM ; le bruit
+# dépend fortement des applications (certaines API utilisent OPTIONS en CORS).
+title: Énumération des méthodes HTTP via OPTIONS
+id: 8f2c1a40-5b6d-4e21-9a77-000000000103
+status: experimental
+description: >
+  Requêtes OPTIONS répétées depuis une même source, surtout combinées à des
+  sondages de chemins sensibles : l'attaquant cartographie les méthodes
+  acceptées (PUT/DELETE/TRACE) avant de tenter une écriture ou un contournement.
+references:
+  - https://attack.mitre.org/techniques/T1595/
+author: Mehdi Hichri (soc-home-lab)
+date: 2026/12/28
+tags:
+  - attack.reconnaissance
+  - attack.t1595
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: OPTIONS
+  timeframe: 10m
+  condition: selection | count() by src_ip > 10
+falsepositives:
+  - Pré-requêtes CORS d'applications web légitimes (fréquent : filtrer les
+    sources et chemins applicatifs connus avant d'alerter)
+  - Supervision et health-checks
+level: low
